@@ -5,13 +5,17 @@ import {DefaultResponseType} from '../../../../types/default-response.type';
 import {NgForOf, NgIf} from '@angular/common';
 import {environment} from '../../../../environments/environment';
 import {RouterLink} from '@angular/router';
+import {CountSelector} from '../../../shared/components/count-selector/count-selector';
+import {CartService} from '../../../shared/services/cart';
+import {CartType} from '../../../../types/cart.type';
 
 @Component({
   selector: 'app-favourite',
   imports: [
     NgForOf,
     RouterLink,
-    NgIf
+    NgIf,
+    CountSelector
   ],
   templateUrl: './favourite.html',
   standalone: true,
@@ -20,9 +24,13 @@ import {RouterLink} from '@angular/router';
 export class Favourite implements OnInit {
 
   products: FavoriteType[] = [];
+  cart: CartType | null = null;
   serverStaticPath = environment.serverStaticPath;
 
-  constructor(private favoriteService: FavoriteService) {
+  constructor(
+    private favoriteService: FavoriteService,
+    private cartService: CartService,
+  ) {
   }
 
   ngOnInit() {
@@ -34,6 +42,33 @@ export class Favourite implements OnInit {
         }
 
         this.products = data as FavoriteType[];
+
+
+        this.cartService.getCart()
+          .subscribe((data: CartType | DefaultResponseType) => {
+            if ((data as DefaultResponseType).error !== undefined) {
+              throw new Error((data as DefaultResponseType).message);
+            }
+
+            this.cart = data as CartType;
+
+
+            this.products.forEach(element => {
+
+              element.countInCart = 1;
+              if (this.cart) {
+                this.cart.items.forEach(item => {
+                  if (item.product.id === element.id && item.quantity) {
+                    element.count = 1;
+                    element.countInCart = item.quantity;
+                  }
+                })
+              }
+
+            })
+            console.log(this.products);
+          })
+
       })
   }
 
@@ -48,4 +83,40 @@ export class Favourite implements OnInit {
       });
   }
 
+  updateCount(count: number, product: FavoriteType) {
+    if (product.count) {
+      this.cartService.updateCart(product.id, count)
+        .subscribe((data: CartType | DefaultResponseType) => {
+          if ((data as DefaultResponseType).error !== undefined) {
+            throw new Error((data as DefaultResponseType).message);
+          }
+
+          product.count = count;
+        });
+    }
+
+  }
+
+  addToCart(count: number, product: FavoriteType) {
+    this.cartService.updateCart(product.id, count)
+      .subscribe((data: CartType | DefaultResponseType) => {
+        if ((data as DefaultResponseType).error !== undefined) {
+          throw new Error((data as DefaultResponseType).message);
+        }
+
+        product.count = count;
+      });
+  }
+
+  removeFromCart(product: FavoriteType) {
+    this.cartService.updateCart(product.id, 0)
+      .subscribe((data: CartType | DefaultResponseType) => {
+        if ((data as DefaultResponseType).error !== undefined) {
+          throw new Error((data as DefaultResponseType).message);
+        }
+
+        product.countInCart = 1;
+        product.count = 0;
+      });
+  }
 }

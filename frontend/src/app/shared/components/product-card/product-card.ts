@@ -30,6 +30,7 @@ export class ProductCard implements OnInit {
   @Input() product!: ProductType;
   serverStaticPath = environment.serverStaticPath;
   count: number = 1;
+  isLogged: boolean = false;
   @Input() isLite: boolean = false;
   @Input() countInCart: number | undefined = 0;
 
@@ -39,6 +40,7 @@ export class ProductCard implements OnInit {
               private favoriteService: FavoriteService,
               private _snackBar: MatSnackBar,
               private router: Router,) {
+    this.isLogged = this.authService.getIsLoggedIn();
   }
 
   ngOnInit() {

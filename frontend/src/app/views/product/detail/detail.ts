@@ -4,7 +4,7 @@ import {NgForOf, NgIf} from "@angular/common";
 import {ProductCard} from "../../../shared/components/product-card/product-card";
 import {ProductType} from '../../../../types/product.type';
 import {Product} from '../../../shared/services/product';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {environment} from '../../../../environments/environment';
 import {CountSelector} from '../../../shared/components/count-selector/count-selector';
 import {CartType} from '../../../../types/cart.type';
@@ -24,7 +24,8 @@ import {MatSnackBar} from '@angular/material/snack-bar';
     ProductCard,
     NgIf,
     CountSelector,
-    CountSelector
+    CountSelector,
+    RouterLink
   ],
   templateUrl: './detail.html',
   standalone: true,
@@ -36,6 +37,7 @@ export class Detail implements OnInit {
   recommendedProducts: ProductType[] = [];
   product!: ProductType;
   serverStaticPath = environment.serverStaticPath;
+  isLogged: boolean = false;
 
   constructor(private productService: Product,
               private activatedRoute: ActivatedRoute,
@@ -43,6 +45,7 @@ export class Detail implements OnInit {
               private favoriteService: FavoriteService,
               private authService: Auth,
               private _snackBar: MatSnackBar) {
+    this.isLogged = this.authService.getIsLoggedIn();
   }
 
   customOptions: OwlOptions = {
