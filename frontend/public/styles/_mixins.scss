@@ -1,0 +1,17 @@
+@use "variables";
+
+@mixin header-lora-32 {
+  font-family: 'Lora', serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 32px;
+  color: variables.$green-text-color;
+}
+
+@mixin header-lora-36 {
+  font-family: 'Lora', serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 32px;
+  color: black;
+}
